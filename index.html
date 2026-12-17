@@ -85,6 +85,11 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
 .tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:6px;margin-left:6px;background:var(--bg2);color:var(--mute)}
 .empty{padding:30px;text-align:center;color:var(--mute)}
 .more{margin-top:12px}
+.tcat h3{font-size:17px;display:flex;align-items:center;gap:10px;margin-bottom:12px}.tcat .ico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--soft);font-size:18px}
+.tool{display:inline-flex;align-items:center;padding:7px 12px;border-radius:10px;border:1px solid var(--line);font-size:13px;font-weight:600;margin:0 6px 8px 0;background:var(--bg)}
+.tool small{color:var(--mute);font-weight:500;margin-left:6px}
+.cm{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.cm span{font-size:12px;padding:5px 10px;border-radius:8px;background:var(--bg2);color:var(--mute)}
+#toolcats{flex-wrap:wrap}
 /* tabs */
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
 .tabs button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink2);font:600 14px Inter;cursor:pointer}
@@ -118,7 +123,7 @@ footer{padding:36px 0 60px;color:var(--mute);font-size:12.5px;text-align:center}
 <nav class="nav" aria-label="Sections"><div class="wrap">
 <a class="brand" href="#home">M. Bilal <span>Qureshi</span></a>
 <div class="links" id="links">
-<a href="#about">About</a><a href="#impact">Impact</a><a href="#publications">Publications</a><a href="#teaching">Teaching</a><a href="#supervision">Supervision</a><a href="#funding">Funding</a><a href="#leadership">Leadership</a><a href="#career">Career</a><a href="#contact">Contact</a>
+<a href="#about">About</a><a href="#impact">Impact</a><a href="#publications">Publications</a><a href="#teaching">Teaching</a><a href="#tools">Tools</a><a href="#supervision">Supervision</a><a href="#funding">Funding</a><a href="#leadership">Leadership</a><a href="#career">Career</a><a href="#contact">Contact</a>
 </div>
 <button class="icon-btn" id="theme" aria-label="Switch light or dark theme"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
 </div></nav>
@@ -164,6 +169,10 @@ footer{padding:36px 0 60px;color:var(--mute);font-size:12.5px;text-align:center}
 </section>
 
 <section class="block reveal" id="teaching"><div class="sec-h"><h2>Courses taught</h2><p>Course contents and labs coming soon</p></div><div class="grid g3" id="courses"></div></section>
+
+<section class="block reveal" id="tools"><div class="sec-h"><h2>Tools &amp; technologies</h2><p id="toolcount"></p></div>
+<div class="toolbar"><div class="seg" role="group" aria-label="Tool category" id="toolcats"></div></div>
+<div class="grid g3" id="tools-grid"></div></section>
 
 <section class="block reveal" id="supervision"><div class="sec-h"><h2>Supervision</h2><p>4 MS theses · 16 undergraduate final-year projects</p></div>
 <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-tab="ms">Graduate (MS) · 4</button><button role="tab" aria-selected="false" data-tab="ug">Undergraduate FYP · 16</button></div>
@@ -223,8 +232,25 @@ $('#more').hidden=showAll||q||list.length<=10;$('#more').textContent=`Show all $
 $('#q').oninput=e=>{q=e.target.value.trim().toLowerCase();renderPubs()};
 document.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>{type=b.dataset.type;document.querySelectorAll('[data-type]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderPubs()});
 $('#sort').onchange=e=>{sort=e.target.value;renderPubs()};$('#more').onclick=()=>{showAll=true;renderPubs()};renderPubs();
+const TOOLS=[
+["Programming & scripting","⌨️",[["C"],["C++"],["Python"],["Shell scripting"],["Linux"]]],
+["Modelling, simulation & robotics","📈",[["MATLAB"],["Simulink"],["MuJoCo","physics / robotics"]]],
+["Embedded systems & microcontrollers","🔌",[["Arduino IDE"],["Keil","Atmel"],["PIC IDE","Microchip PIC"],["Code Composer Studio","Texas Instruments MSP432"]]],
+["Circuit, logic & IoT simulation","🧩",[["Multisim"],["Logisim"],["Tinkercad"],["Wokwi"]]],
+["Assembly & computer architecture","🖥️",[["emu8086","x86"],["MARS","MIPS"]]],
+["Databases","🗄️",[["MongoDB Shell"],["PostgreSQL"],["pgAdmin"]]],
+["Design & diagramming","📐",[["SketchUp","3D modelling"],["Microsoft Visio"]]],
+["Productivity & data analytics","📊",[["Microsoft Office"],["Power BI"]]]];
+let tcat='All';
+function renderTools(){const cats=['All',...TOOLS.map(t=>t[0])];
+$('#toolcats').innerHTML=cats.map(c=>`<button data-tc="${esc(c)}" aria-pressed="${c===tcat}">${esc(c==='All'?'All':c.split(' ')[0].replace(',',''))}</button>`).join('');
+const list=TOOLS.filter(t=>tcat==='All'||t[0]===tcat);
+$('#tools-grid').innerHTML=list.map(([n,i,ts])=>`<div class="card tcat"><h3><span class="ico" aria-hidden="true">${i}</span>${esc(n)}</h3><div>${ts.map(([a,b])=>`<span class="tool">${esc(a)}${b?`<small>${esc(b)}</small>`:''}</span>`).join('')}</div></div>`).join('');
+$('#toolcount').textContent=TOOLS.reduce((a,t)=>a+t[2].length,0)+' tools in '+TOOLS.length+' categories';
+document.querySelectorAll('[data-tc]').forEach(b=>b.onclick=()=>{tcat=b.dataset.tc;renderTools()})}
+renderTools();
 /* courses */
-$('#courses').innerHTML=COURSES.map(([n,d])=>`<details class="acc"><summary>${esc(n)}</summary><div>${esc(d)}</div></details>`).join('');
+$('#courses').innerHTML=COURSES.map(([n,d])=>`<details class="acc"><summary>${esc(n)}</summary><div>${esc(d)}<div class="cm"><span>📘 Lecture notes · coming soon</span><span>🧪 Lab tasks · coming soon</span></div></div></details>`).join('');
 $('#ms').innerHTML=MS.map(x=>`<li>${esc(x)}</li>`).join('');$('#ug').innerHTML=UG.map(x=>`<li>${esc(x)}</li>`).join('');
 document.querySelectorAll('[role=tab]').forEach(t=>t.onclick=()=>{document.querySelectorAll('[role=tab]').forEach(x=>x.setAttribute('aria-selected',x===t));document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==t.dataset.tab)});
 $('#grants').innerHTML=GRANTS.map(([t,d])=>`<div class="card"><h3 style="font-size:18px;margin-bottom:6px">${esc(t)}</h3><p style="margin:0;color:var(--mute)">${esc(d)}</p></div>`).join('');
